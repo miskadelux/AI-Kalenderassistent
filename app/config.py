@@ -29,8 +29,7 @@ class Config:
             "DB_USER",
             "DB_PASSWORD",
             "DB_NAME",
-            "OLLAMA_HOST",
-            "OLLAMA_MODEL",
+            "DB_TEST_NAME",
         ]
 
         missing = [
