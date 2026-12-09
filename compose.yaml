@@ -1,0 +1,74 @@
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: ai-kalender-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ai_kalender
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/init-test.sql:/docker-entrypoint-initdb.d/02-init-test.sql:ro
+      - ./database/03-grant-test-access.sh:/docker-entrypoint-initdb.d/03-grant-test-access.sh:ro
+    networks:
+      - ai_kalender_network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$${MYSQL_ROOT_PASSWORD}\" || exit 1"]      
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ai-kalender-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai_kalender_network
+    gpus: all
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+    container_name: ai-kalender-api
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ai_kalender
+      DB_TEST_NAME: ai_kalender_test
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
+      FLASK_DEBUG: "false"
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    networks:
+      - ai_kalender_network
+
+volumes:
+  mysql_data:
+  ollama_data:
+
+networks:
+  ai_kalender_network:
+    driver: bridge
+
+
