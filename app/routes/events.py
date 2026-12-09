@@ -136,7 +136,7 @@ def create_event():
             start_time,
             end_time
         )
-        VALUES (%s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s)
     """
 
     try:

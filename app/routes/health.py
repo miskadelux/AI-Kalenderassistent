@@ -15,9 +15,17 @@ def check_ollama():
     start_time = time.perf_counter()
     timeout = current_app.config["HEALTH_CHECK_TIMEOUT"]
 
+    host = current_app.config.get("OLLAMA_HOST")
+    model = current_app.config.get("OLLAMA_MODEL")
+
+    if not host or not model:
+        return {
+            "status": "unreachable",
+            "response_time_ms": 0
+        }
+
     try:
-        host = current_app.config["OLLAMA_HOST"].rstrip("/")
-        model = current_app.config["OLLAMA_MODEL"]
+        host = host.rstrip("/")
 
         response = requests.get(
             f"{host}/api/tags",
