@@ -13,13 +13,14 @@ class Config:
     MYSQL_DATABASE = os.getenv("DB_NAME")
     MYSQL_TEST_DATABASE = os.getenv("DB_TEST_NAME")
 
+    DB_CONNECT_TIMEOUT = 5
+
     OLLAMA_HOST = os.getenv("OLLAMA_HOST")
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")
 
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
     HEALTH_CHECK_TIMEOUT = 3
-    DB_CONNECT_TIMEOUT = 5
 
     @classmethod
     def validate(cls):
@@ -28,7 +29,6 @@ class Config:
             "DB_USER",
             "DB_PASSWORD",
             "DB_NAME",
-            "DB_TEST_NAME",
             "OLLAMA_HOST",
             "OLLAMA_MODEL",
         ]
