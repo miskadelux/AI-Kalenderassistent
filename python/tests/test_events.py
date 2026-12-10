@@ -1,5 +1,5 @@
 import sys
-from datetime import date, time
+from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
@@ -253,7 +253,7 @@ def test_create_event_returns_created_event(client):
     assert response.get_json() == created_event
     assert response.headers["Location"] == "/events/15"
 
-    sql, params = mock_execute.call_args.args
+    sql, _params = mock_execute.call_args.args
 
     assert "INSERT INTO events" in sql
 
